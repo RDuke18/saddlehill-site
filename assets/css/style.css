@@ -1221,3 +1221,53 @@ dialog.sheet::backdrop { background: rgba(15, 20, 25, .55); }
   .wrap { width: min(100% - 2rem, var(--wide)); }
   .site-header__inner { min-height: 3.9rem; }
 }
+
+/* ---------- FIX-060 / FIX-061: narrow screens with enlarged text ----------
+   Phone widths (320-414px) and 768px with 125-150% text size scrolled sideways:
+   the header wordmark, the footer wordmark, the footer columns, the contact
+   email and the "Hold long-term." hero line. Each rule below only bites when
+   the viewport is narrow relative to the text size (vw vs rem), so the 100%
+   text look is unchanged from 360px up.                                      */
+
+/* FIX-060: the home contact email may use the card's side padding before it
+   breaks at the <wbr> after "@". The side padding shrinks only when the text
+   is large relative to the viewport (42vw - 7.4rem), and never below 0. */
+@media (max-width: 30rem) {
+  .contact-card { --cc-px: clamp(0rem, 42vw - 7.4rem, 2rem); padding-inline: var(--cc-px); }
+  .contact-card a {
+    display: inline-block;
+    margin-right: min(0px, calc(-1 * var(--cc-px) - 1px + 0.25rem));
+  }
+}
+
+/* FIX-061: header wordmark scales down with the viewport. */
+@media (max-width: 44rem) {
+  .site-header .brand { gap: min(0.8rem, 4.1vw); }
+  .site-header .brand__logo { width: min(2.3rem, 11.7vw); }
+  .site-header .brand__mark { font-size: min(1.45rem, 7.4vw); }
+  .site-header .brand__sub { font-size: min(0.82rem, 4.2vw); }
+}
+
+/* Footer wordmark scales down with the viewport (phone sizes, then tablet+). */
+@media (max-width: 44rem) {
+  .site-footer .brand { gap: min(0.8rem, 3.6vw); }
+  .site-footer .brand__logo { width: min(2.3rem, 10.3vw); }
+  .site-footer .brand__mark { font-size: min(1.45rem, 6.5vw); }
+  .site-footer .brand__sub { font-size: min(0.82rem, 3.7vw); }
+}
+@media (min-width: 44.01rem) {
+  .site-footer .brand { gap: min(0.8rem, 1.7vw); }
+  .site-footer .brand__logo { width: min(3.1rem, 6.5vw); }
+  .site-footer .brand__mark { font-size: min(2rem, 4.2vw); }
+  .site-footer .brand__sub { font-size: min(1rem, 2.1vw); }
+}
+
+/* Footer columns may shrink below their content width (768px at 150% text). */
+.site-footer__grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 46rem) { .site-footer__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); } }
+.site-footer__grid > * { min-width: 0; }
+
+/* "Hold long-term." is locked to one line; let it scale on the narrowest phones. */
+@media (max-width: 30rem) {
+  .h-lead__line { font-size: min(1em, 13.8vw); }
+}
